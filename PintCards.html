@@ -19,17 +19,18 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b1222;color:#fff;font-family:var(--cond)}
-body{display:flex;justify-content:center;height:auto;min-height:100%}
-#app{width:100%;max-width:440px;min-height:100%;background:
+/* the page scrolls in its own space between the top bar and the menu, so nothing can sit behind them */
+body{display:flex;justify-content:center;height:100vh;height:100dvh;overflow:hidden}
+#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:
   radial-gradient(circle at 20% 0%,#2a3d69 0,transparent 55%),
   repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),var(--navy);
-  position:relative;padding-bottom:84px}
+  position:relative}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:16px}
 .hidden{display:none!important}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
+header{flex:none;position:relative;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
   background:linear-gradient(var(--navy) 75%,rgba(22,35,63,0));}
 .logo{font-family:var(--slab);font-size:26px;letter-spacing:1px;color:var(--cream);text-shadow:2px 2px 0 var(--red),4px 4px 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}
 .logo small{font-family:var(--cond);font-size:12px;letter-spacing:3px;color:var(--gold);text-shadow:none;margin-left:auto}
@@ -41,13 +42,13 @@ header{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 
 .stat .bar i{display:block;height:100%;background:var(--gold)}
 .stat .bar i.over{background:var(--red)}
 
-main{padding:4px 14px calc(env(safe-area-inset-bottom) + 110px)}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 44px}
 h2{font-family:var(--slab);font-weight:400;color:var(--cream);margin:10px 0 8px;font-size:22px}
 h3{font-family:var(--cond);letter-spacing:2px;text-transform:uppercase;font-size:13px;color:var(--gold);margin:16px 0 6px}
 .sub{color:var(--muted);font-size:13px}
 
 /* ---------- nav ---------- */
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;
+nav{flex:none;position:relative;width:100%;z-index:30;
   display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:calc(64px + env(safe-area-inset-bottom));
   background:rgba(14,22,42,.97);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.08);
   padding:0 6px env(safe-area-inset-bottom)}
@@ -278,7 +279,7 @@ select.yr option{color:#000}
 .cover .cv-sub{font-size:3.7cqw;letter-spacing:.16em;margin-right:-.16em}
 .cover .cv-stats{font-size:3.7cqw;margin-top:3.4cqw;padding-top:3cqw;border-top:1px solid rgba(226,199,149,.45)}
 .cover .cv-hint{font-size:3.3cqw;margin-top:1.8cqw;opacity:.82}
-#view{overflow-x:clip}
+#view{overflow-x:hidden}
 .stk{position:absolute;width:19.6cqw;height:19.6cqw;margin:-9.8cqw 0 0 -9.8cqw;padding:0;border:0;background:none;transform:rotate(var(--r));filter:drop-shadow(0 1px 1px rgba(0,0,0,.7)) drop-shadow(0 .8cqw .9cqw rgba(0,0,0,.45))}
 .stk svg,.stk-show svg{display:block;width:100%;height:100%;overflow:visible}
 .stk:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:50%}
@@ -301,8 +302,7 @@ select.yr option{color:#000}
 .snap small{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.addbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 72px);z-index:8;margin:6px -14px 0;padding:14px 14px 10px;
-  background:linear-gradient(rgba(22,35,63,0),var(--navy) 40%)}
+.addbar{margin-top:14px}
 .empty{text-align:center;padding:40px 18px;color:var(--muted)}
 .empty .big{font-size:56px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--red);color:#fff;box-shadow:0 3px 0 #8e211b}
@@ -1453,7 +1453,7 @@ function packHTML(p){
    APP SHELL
    ===================================================================== */
 const UI = { tab:'cards', year:String(new Date().getFullYear()), page:{} };
-function go(tab){ UI.mate = null; UI.tab = tab; render(); window.scrollTo(0,0); }
+function go(tab){ UI.mate = null; UI.tab = tab; render(); $('#view').scrollTop = 0; }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b) go(b.dataset.tab); });
 
 function weekStart(){ const d = new Date(); const day = (d.getDay()+6)%7; d.setDate(d.getDate()-day); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
@@ -2333,7 +2333,7 @@ function asMate(fn){ const me = S, pos = PACKPOS; S = UI.mate.s; try{ return fn(
 async function openMate(p){
   if(UI.opening) return; UI.opening = true; toast('Opening binder…');
   try{ const r = await CLOUD.db.groups.binder(p.id), s = mateCards(r || {}); if(UI.tab !== 'board') return;
-    const ys = [...new Set(s.logs.map(l => l.date.slice(0,4)))].sort(); UI.mate = {id:p.id, s, year:ys.includes(UI.year) ? UI.year : ys[ys.length-1] || UI.year, page:0}; $('#toast').classList.remove('on'); render(); scrollTo(0,0);
+    const ys = [...new Set(s.logs.map(l => l.date.slice(0,4)))].sort(); UI.mate = {id:p.id, s, year:ys.includes(UI.year) ? UI.year : ys[ys.length-1] || UI.year, page:0}; $('#toast').classList.remove('on'); render(); $('#view').scrollTop = 0;
   }catch(e){ toast(groupSays(e)); } finally{ UI.opening = false; }
 }
 function viewMate(v){
@@ -2487,6 +2487,9 @@ function importNotes(){
   save(); Object.keys(abvs).forEach(researchFill);
   UI.year = toS.slice(0,4); toast(`Imported ${flat.length} cards`); go('cards');
 }
+
+/* on a computer, the wheel works beside the app too */
+addEventListener('wheel', e => { if(e.target === document.documentElement || e.target === document.body || (e.target.closest && e.target.closest('#app > header, #app > nav, #acctBar'))) $('#view').scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : 1); }, {passive:true});
 
 /* ---------- toast ---------- */
 let toastT; function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2600); }
